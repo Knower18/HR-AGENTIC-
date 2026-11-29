@@ -1,0 +1,164 @@
+.tabs {
+  margin-bottom: 16px;
+
+  .tab-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
+  }
+}
+
+.primary {
+  font-weight: 500;
+}
+
+.expand-col {
+  width: 48px;
+  padding-right: 0;
+}
+
+.reason span {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.approve {
+  --mat-button-tonal-container-color: #e3f5e8;
+  --mat-button-tonal-label-text-color: #14652f;
+}
+
+.reject {
+  --mat-button-text-label-text-color: #9a231c;
+}
+
+.row-spinner {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+tr.data-row {
+  cursor: pointer;
+
+  &.expanded td {
+    border-bottom-color: transparent;
+    background: #f8fafc;
+  }
+}
+
+tr.detail-row {
+  height: 0;
+
+  td {
+    padding: 0;
+  }
+}
+
+.detail-cell {
+  padding: 0 !important;
+}
+
+.detail {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.25s ease;
+
+  &.open {
+    max-height: 1200px;
+  }
+}
+
+.detail-inner {
+  padding: 8px 24px 20px 64px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.detail-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  margin-bottom: 10px;
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.inline-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  li {
+    display: flex;
+    gap: 10px;
+    position: relative;
+  }
+
+  li + li::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: -12px;
+    height: 12px;
+    border-left: 2px solid var(--mat-sys-outline-variant);
+  }
+
+  .tl-icon {
+    color: var(--mat-sys-primary);
+    flex-shrink: 0;
+  }
+
+  .tl-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tl-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tl-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tl-details {
+    color: var(--mat-sys-on-surface-variant);
+    white-space: pre-line;
+  }
+}
+
+.reviewer-comment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+mat-paginator {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: transparent;
+}

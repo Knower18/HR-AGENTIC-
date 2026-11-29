@@ -1,0 +1,53 @@
+.summary {
+  margin-bottom: 8px;
+}
+
+.polling {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+
+  mat-icon {
+    animation: spin 1.6s linear infinite;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.doc-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+
+  .file-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.primary {
+  font-weight: 500;
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.error-text {
+  color: var(--mat-sys-error);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 2px;
+}

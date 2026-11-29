@@ -1,0 +1,19 @@
+.soft-warning {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff2d6;
+  color: #6b4200;
+  font-size: 13px;
+  margin: 0 0 12px;
+
+  mat-icon {
+    flex-shrink: 0;
+  }
+}
+
+.warn-hint {
+  color: var(--mat-sys-error);
+}

@@ -1,0 +1,86 @@
+<div class="login-page">
+  <div class="panel">
+    <section class="form-side">
+      <div class="brand">
+        <div class="brand-mark"><mat-icon>work</mat-icon></div>
+        <div>
+          <div class="brand-title">HR Assist</div>
+          <div class="brand-sub">AI-powered HR Management</div>
+        </div>
+      </div>
+
+      <h1>Sign in</h1>
+      <p class="muted">Use your company account to continue.</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="username" />
+          <mat-icon matPrefix>mail</mat-icon>
+          @if (form.controls.email.hasError('required')) {
+            <mat-error>Email is required</mat-error>
+          } @else if (form.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email address</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="full-width">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            (click)="hidePassword.set(!hidePassword())"
+            [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+          >
+            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required')) {
+            <mat-error>Password is required</mat-error>
+          }
+        </mat-form-field>
+
+        @if (error()) {
+          <div class="inline-error">
+            <mat-icon>error</mat-icon>
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <button matButton="filled" class="full-width submit" type="submit" [disabled]="loading()">
+          @if (loading()) {
+            <mat-progress-spinner mode="indeterminate" diameter="20" />
+            Signing in…
+          } @else {
+            Sign in
+          }
+        </button>
+      </form>
+    </section>
+
+    <aside class="demo-side">
+      <h2>Demo accounts</h2>
+      <p class="muted">Click an account to fill the form.</p>
+      <div class="demo-list">
+        @for (acc of demoAccounts; track acc.email) {
+          <button type="button" class="demo-card" (click)="fill(acc)" [matTooltip]="acc.password">
+            <div class="demo-avatar">{{ acc.label[0] }}</div>
+            <div class="demo-text">
+              <span class="demo-label">{{ acc.label }}</span>
+              <span class="demo-email">{{ acc.email }}</span>
+              <span class="demo-role">{{ acc.role }}@if (acc.hint) { · {{ acc.hint }}}</span>
+            </div>
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        }
+      </div>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,22 @@
+.search {
+  width: 320px;
+  max-width: 100%;
+}
+
+.dept {
+  width: 220px;
+  max-width: 100%;
+}
+
+.primary {
+  font-weight: 500;
+}
+
+tr.terminated td {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+mat-paginator {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: transparent;
+}

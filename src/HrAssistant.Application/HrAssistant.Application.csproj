@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application: use cases, DTOs, ports (interfaces), validation. Depends on Domain only.
+       Microsoft.EntityFrameworkCore is referenced solely for DbSet<T>/LINQ async in IAppDbContext. -->
+  <ItemGroup>
+    <ProjectReference Include="..\HrAssistant.Domain\HrAssistant.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
+    <!-- Relational: explicit transactions with an isolation level (leave workflow). Still provider-agnostic. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.14" />
+    <!-- Options binding from configuration sections (AddOptions<T>().BindConfiguration). -->
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.14" />
+  </ItemGroup>
+</Project>

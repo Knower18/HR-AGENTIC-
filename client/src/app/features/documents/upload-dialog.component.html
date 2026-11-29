@@ -1,0 +1,98 @@
+<h2 mat-dialog-title>Upload document</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    <div class="dialog-form">
+      <!-- File picker / drop zone -->
+      <div
+        class="dropzone"
+        [class.dragging]="dragging()"
+        [class.has-file]="file()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="dragging.set(false)"
+        (drop)="onDrop($event)"
+      >
+        @if (file(); as f) {
+          <mat-icon class="file-icon">task</mat-icon>
+          <div class="file-meta">
+            <div class="primary">{{ f.name }}</div>
+            <div class="muted text-small">{{ f.size / 1024 | number: '1.0-0' }} KB</div>
+          </div>
+          <button matIconButton type="button" (click)="clearFile()" aria-label="Remove file">
+            <mat-icon>close</mat-icon>
+          </button>
+        } @else {
+          <mat-icon class="upload-icon">cloud_upload</mat-icon>
+          <div class="drop-text">
+            <strong>Drag a file here</strong>
+            <span class="muted text-small">PDF, DOCX or TXT · up to 25 MB</span>
+          </div>
+          <button matButton="outlined" type="button" class="browse" (click)="fileInput.click()">Browse</button>
+          <input #fileInput type="file" hidden [accept]="accept" (change)="onFileInput($event)" />
+        }
+      </div>
+      @if (fileError()) {
+        <div class="field-error">{{ fileError() }}</div>
+      }
+
+      <mat-form-field class="full-width">
+        <mat-label>Display name</mat-label>
+        <input matInput formControlName="name" placeholder="e.g. Annual Leave Policy 2026" />
+        @if (form.controls.name.hasError('required')) {
+          <mat-error>Name is required</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="form-row">
+        <mat-form-field>
+          <mat-label>Category</mat-label>
+          <mat-select formControlName="category">
+            @for (c of categories; track c) {
+              <mat-option [value]="c">{{ categoryLabel(c) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Confidentiality</mat-label>
+          <mat-select formControlName="confidentialityLevel">
+            @for (l of levels; track l) {
+              <mat-option [value]="l">{{ l }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field class="full-width">
+        <mat-label>Allowed roles</mat-label>
+        <mat-select formControlName="allowedRoles" multiple>
+          @for (r of roles; track r) {
+            <mat-option [value]="r">{{ roleLabel(r) }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Only these roles can read the document or receive answers citing it.</mat-hint>
+        @if (form.controls.allowedRoles.hasError('required')) {
+          <mat-error>Select at least one role</mat-error>
+        }
+      </mat-form-field>
+
+      @if (error()) {
+        <div class="inline-error">
+          <mat-icon>error</mat-icon>
+          <span>{{ error() }}</span>
+        </div>
+      }
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close [disabled]="uploading()">Cancel</button>
+    <button matButton="filled" type="submit" [disabled]="uploading()">
+      @if (uploading()) {
+        <mat-progress-spinner mode="indeterminate" diameter="18" />
+      } @else {
+        <mat-icon>upload</mat-icon>
+      }
+      {{ uploading() ? 'Uploading…' : 'Upload' }}
+    </button>
+  </mat-dialog-actions>
+</form>

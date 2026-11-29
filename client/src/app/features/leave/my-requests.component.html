@@ -1,0 +1,124 @@
+<div class="page">
+  <app-page-header title="My leave" subtitle="Your balances and the requests you have submitted." icon="event_available">
+    <button matButton="outlined" (click)="load()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+    <button matButton="filled" (click)="openNewRequest()" [disabled]="loading()">
+      <mat-icon>add</mat-icon>
+      New request
+    </button>
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loading-overlay message="Loading your leave…" />
+  } @else if (error()) {
+    <app-error-state [message]="error()!" (retry)="load()" />
+  } @else {
+    @if (balance(); as b) {
+      <div class="stat-grid">
+        <div class="stat-card tone-blue">
+          <div class="stat-icon"><mat-icon>beach_access</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ b.annualLeaveBalance }}</div>
+            <div class="stat-label">Annual leave days available</div>
+          </div>
+        </div>
+        <div class="stat-card tone-amber">
+          <div class="stat-icon"><mat-icon>medical_services</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ b.sickLeaveBalance }}</div>
+            <div class="stat-label">Sick leave days available</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><mat-icon>hourglass_top</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ b.pendingAnnualDays }}</div>
+            <div class="stat-label">Annual days awaiting approval</div>
+          </div>
+        </div>
+      </div>
+    } @else if (balanceError()) {
+      <p class="muted text-small balance-note">
+        <mat-icon inline>info</mat-icon>
+        No employee record is linked to your account, so balances are not available.
+      </p>
+    }
+
+    @if (requests().length === 0) {
+      <div class="card">
+        <app-empty-state icon="event_note" title="No leave requests yet" message="Submit a request here, or ask the assistant to prepare one for you.">
+          <button matButton="filled" (click)="openNewRequest()">New request</button>
+        </app-empty-state>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table mat-table [dataSource]="requests()">
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let r"><app-status-chip [value]="r.leaveType" /></td>
+          </ng-container>
+
+          <ng-container matColumnDef="dates">
+            <th mat-header-cell *matHeaderCellDef>Dates</th>
+            <td mat-cell *matCellDef="let r">
+              <div>{{ r.startDate | date: 'EEE, MMM d, y' }}</div>
+              <div class="muted text-small">to {{ r.endDate | date: 'EEE, MMM d, y' }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="days">
+            <th mat-header-cell *matHeaderCellDef>Days</th>
+            <td mat-cell *matCellDef="let r">{{ r.daysRequested }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="reason">
+            <th mat-header-cell *matHeaderCellDef>Reason</th>
+            <td mat-cell *matCellDef="let r" class="reason">
+              @if (r.reason) {
+                <span [matTooltip]="r.reason">{{ r.reason }}</span>
+              } @else {
+                <span class="muted">—</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let r"><app-status-chip [value]="r.status" /></td>
+          </ng-container>
+
+          <ng-container matColumnDef="reviewed">
+            <th mat-header-cell *matHeaderCellDef>Review</th>
+            <td mat-cell *matCellDef="let r">
+              @if (r.reviewedBy) {
+                <div class="text-small">{{ r.reviewedBy }} · {{ r.reviewedAt | date: 'MMM d, HH:mm' }}</div>
+                @if (r.reviewerComment) {
+                  <div class="muted text-small comment" [matTooltip]="r.reviewerComment">“{{ r.reviewerComment }}”</div>
+                }
+              } @else {
+                <span class="muted text-small">Submitted {{ r.createdAt | date: 'MMM d, HH:mm' }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let r" class="actions-cell">
+              @if (r.status === 'Pending') {
+                <button matButton (click)="confirmCancel(r)" [disabled]="cancellingId() === r.id">
+                  <mat-icon>close</mat-icon>
+                  Cancel
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      </div>
+    }
+  }
+</div>

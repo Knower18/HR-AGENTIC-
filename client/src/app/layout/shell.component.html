@@ -1,0 +1,126 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    class="sidenav"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="sidenavOpened()"
+    (openedChange)="sidenavOpened.set($event)"
+    [fixedInViewport]="isHandset()"
+  >
+    <div class="brand">
+      <div class="brand-mark"><mat-icon>work</mat-icon></div>
+      <div class="brand-text">
+        <span class="brand-title">HR Assist</span>
+        <span class="brand-sub">AI-powered HR</span>
+      </div>
+    </div>
+
+    <mat-nav-list class="nav">
+      @for (item of navItems(); track item.route) {
+        <a
+          mat-list-item
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+          #rla="routerLinkActive"
+          [activated]="rla.isActive"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+
+    <div class="sidenav-footer">
+      <div class="avatar">{{ initials() }}</div>
+      <div class="who">
+        <span class="name">{{ user()?.fullName }}</span>
+        <span class="role">{{ roleLabel() }}</span>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <mat-toolbar class="toolbar">
+      <button matIconButton (click)="toggleSidenav()" aria-label="Toggle navigation">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="toolbar-title">HR Assist</span>
+      <span class="spacer"></span>
+
+      <!-- Notifications -->
+      <button
+        matIconButton
+        [matMenuTriggerFor]="notifMenu"
+        (menuOpened)="loadNotifications()"
+        aria-label="Notifications"
+        matTooltip="Notifications"
+      >
+        <mat-icon
+          [matBadge]="unreadCount()"
+          [matBadgeHidden]="unreadCount() === 0"
+          matBadgeColor="warn"
+          matBadgeSize="small"
+          aria-hidden="false"
+        >
+          notifications
+        </mat-icon>
+      </button>
+      <mat-menu #notifMenu="matMenu" class="notif-menu" xPosition="before">
+        <div class="notif-header" (click)="$event.stopPropagation()">
+          <strong>Notifications</strong>
+          <button matButton (click)="markAllRead($event)" [disabled]="unreadCount() === 0">
+            Mark all read
+          </button>
+        </div>
+        <mat-divider />
+        @if (notifications().length === 0) {
+          <div class="notif-empty muted">
+            @if (notificationsLoading()) {
+              Loading…
+            } @else {
+              You're all caught up.
+            }
+          </div>
+        } @else {
+          @for (n of notifications(); track n.id) {
+            <button mat-menu-item class="notif-item" [class.unread]="!n.isRead" (click)="markRead(n)">
+              <div class="notif-body">
+                <span class="notif-title">
+                  @if (!n.isRead) {
+                    <span class="dot"></span>
+                  }
+                  {{ n.title }}
+                </span>
+                <span class="notif-message">{{ n.message }}</span>
+                <span class="notif-time">{{ n.createdAt | date: 'MMM d, HH:mm' }}</span>
+              </div>
+            </button>
+          }
+        }
+      </mat-menu>
+
+      <!-- User menu -->
+      <button matButton [matMenuTriggerFor]="userMenu" class="user-btn" aria-label="Account">
+        <span class="avatar small">{{ initials() }}</span>
+        <span class="user-name">{{ user()?.fullName }}</span>
+        <mat-icon>expand_more</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu" xPosition="before">
+        <div class="user-card" (click)="$event.stopPropagation()">
+          <strong>{{ user()?.fullName }}</strong>
+          <span class="muted">{{ user()?.email }}</span>
+          <span class="muted">{{ roleLabel() }}@if (user()?.employeeCode) { · {{ user()?.employeeCode }}}</span>
+        </div>
+        <mat-divider />
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Sign out</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <main class="main">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+# secrets
+.env
+# data / storage
+data/
+storage/
+tools/qdrant/storage/
+tools/qdrant/snapshots/
+# node
+node_modules/
+client/dist/
+client/.angular/
+# misc
+*.log
+TestResults/
+
+# local tooling / machine specific
+tools/qdrant/qdrant.exe
+tools/qdrant/.qdrant-initialized
+*.mdf
+*.ldf
+tests/**/TestResults/
+.playwright/

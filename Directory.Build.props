@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <!-- NuGet audit tries to cache vulnerability data under %LocalAppData% (C:, full on this machine). -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

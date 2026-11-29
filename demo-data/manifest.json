@@ -1,0 +1,83 @@
+[
+  {
+    "name": "Employee Handbook",
+    "file": "policies/employee-handbook.pdf",
+    "source": "source/employee-handbook.md",
+    "category": "Handbook",
+    "confidentialityLevel": "Internal",
+    "allowedRoles": [ "Admin", "HrManager", "Employee" ],
+    "description": "Northwind Dynamics Ltd. Employee Handbook: working hours, probation, code of conduct, leave summaries, notice periods, maternity and paternity leave, grievance, termination and confidentiality."
+  },
+  {
+    "name": "Annual Leave Policy",
+    "file": "policies/annual-leave-policy.docx",
+    "source": "source/annual-leave-policy.md",
+    "category": "AnnualLeave",
+    "confidentialityLevel": "Internal",
+    "allowedRoles": [ "Admin", "HrManager", "Employee" ],
+    "description": "Annual leave entitlement (24 working days), monthly accrual, carry-over, request and approval process, maximum consecutive leave and payout on termination."
+  },
+  {
+    "name": "Sick Leave Policy",
+    "file": "policies/sick-leave-policy.pdf",
+    "source": "source/sick-leave-policy.md",
+    "category": "SickLeave",
+    "confidentialityLevel": "Internal",
+    "allowedRoles": [ "Admin", "HrManager", "Employee" ],
+    "description": "Paid sick days, notification procedure, medical certificate requirements, extended sick leave at reduced pay and chronic illness accommodations."
+  },
+  {
+    "name": "Attendance Policy",
+    "file": "policies/attendance-policy.txt",
+    "source": "source/attendance-policy.md",
+    "category": "Attendance",
+    "confidentialityLevel": "Internal",
+    "allowedRoles": [ "Admin", "HrManager", "Employee" ],
+    "description": "Core hours, grace period, late arrival consequences, badge time tracking, overtime approval and rate, and the unauthorised absence procedure."
+  },
+  {
+    "name": "Remote Work Policy",
+    "file": "policies/remote-work-policy.docx",
+    "source": "source/remote-work-policy.md",
+    "category": "RemoteWork",
+    "confidentialityLevel": "Internal",
+    "allowedRoles": [ "Admin", "HrManager", "Employee" ],
+    "description": "Eligibility for remote work, hybrid days per week, fully remote roles, equipment stipend, security requirements and remote work abroad."
+  },
+  {
+    "name": "Employee Benefits",
+    "file": "policies/employee-benefits.pdf",
+    "source": "source/employee-benefits.md",
+    "category": "Benefits",
+    "confidentialityLevel": "Internal",
+    "allowedRoles": [ "Admin", "HrManager", "Employee" ],
+    "description": "Medical insurance, pension contributions, learning budget, gym subsidy, employee assistance programme, laptop refresh and referral bonus."
+  },
+  {
+    "name": "Company Rules",
+    "file": "policies/company-rules.txt",
+    "source": "source/company-rules.md",
+    "category": "CompanyRules",
+    "confidentialityLevel": "Public",
+    "allowedRoles": [ "Admin", "HrManager", "Employee" ],
+    "description": "Anti-harassment, dress code, use of company assets, conflict of interest, gifts, social media guidelines, disciplinary process and whistleblowing."
+  },
+  {
+    "name": "Compensation Bands and Salary Review Policy",
+    "file": "policies/compensation-bands-salary-review.pdf",
+    "source": "source/compensation-bands-salary-review.md",
+    "category": "Confidential",
+    "confidentialityLevel": "Confidential",
+    "allowedRoles": [ "Admin", "HrManager" ],
+    "description": "Confidential salary bands, annual salary review cycle, merit increase matrix and executive bonus scheme. Restricted to Admin and HR Manager roles."
+  },
+  {
+    "name": "IT Acceptable Use Policy",
+    "file": "policies/it-acceptable-use-policy.txt",
+    "source": "source/it-acceptable-use-policy.md",
+    "category": "Other",
+    "confidentialityLevel": "Internal",
+    "allowedRoles": [ "Admin", "HrManager", "Employee" ],
+    "description": "Password rules, multi-factor authentication, phishing awareness with an example suspicious message, device usage, data classification and incident reporting."
+  }
+]

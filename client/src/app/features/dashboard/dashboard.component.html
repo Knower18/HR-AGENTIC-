@@ -1,0 +1,184 @@
+<div class="page">
+  <app-page-header
+    [title]="greeting + ', ' + firstName()"
+    [subtitle]="isHr() ? 'Here is what needs your attention today.' : 'Your leave, requests and updates at a glance.'"
+    icon="space_dashboard"
+  >
+    <a matButton="filled" routerLink="/assistant">
+      <mat-icon>smart_toy</mat-icon>
+      Ask the assistant
+    </a>
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loading-overlay message="Loading your dashboard…" />
+  } @else if (error()) {
+    <app-error-state [message]="error()!" (retry)="load()" />
+  } @else if (summary(); as s) {
+    <!-- ================= HR VIEW ================= -->
+    @if (s.hr; as hr) {
+      <div class="stat-grid">
+        <a class="stat-card tone-blue" routerLink="/employees">
+          <div class="stat-icon"><mat-icon>group</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ hr.employees }}</div>
+            <div class="stat-label">Employees</div>
+          </div>
+        </a>
+        <a class="stat-card tone-amber" routerLink="/leave/approvals">
+          <div class="stat-icon"><mat-icon>pending_actions</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ hr.pendingLeaveRequests }}</div>
+            <div class="stat-label">Pending leave requests</div>
+          </div>
+        </a>
+        <a class="stat-card tone-green" routerLink="/documents">
+          <div class="stat-icon"><mat-icon>task</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ hr.documentsReady }}<span class="stat-of">/ {{ hr.documents }}</span></div>
+            <div class="stat-label">Documents ready for search</div>
+          </div>
+        </a>
+        <div class="stat-card">
+          <div class="stat-icon"><mat-icon>event_available</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ hr.approvedThisMonth }}</div>
+            <div class="stat-label">Approved this month</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="card section">
+        <div class="section-header">
+          <h2>Pending leave requests</h2>
+          <a matButton routerLink="/leave/approvals">View all <mat-icon iconPositionEnd>arrow_forward</mat-icon></a>
+        </div>
+        @if (requests().length === 0) {
+          <app-empty-state icon="check_circle" title="No pending requests" message="The approvals queue is empty." />
+        } @else {
+          <div class="table-wrap flat">
+            <table mat-table [dataSource]="requests()">
+              <ng-container matColumnDef="employee">
+                <th mat-header-cell *matHeaderCellDef>Employee</th>
+                <td mat-cell *matCellDef="let r">
+                  <div class="primary">{{ r.employeeName }}</div>
+                  <div class="muted text-small">{{ r.employeeCode }}</div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef>Type</th>
+                <td mat-cell *matCellDef="let r"><app-status-chip [value]="r.leaveType" /></td>
+              </ng-container>
+              <ng-container matColumnDef="dates">
+                <th mat-header-cell *matHeaderCellDef>Dates</th>
+                <td mat-cell *matCellDef="let r">{{ r.startDate | date: 'MMM d' }} – {{ r.endDate | date: 'MMM d, y' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="days">
+                <th mat-header-cell *matHeaderCellDef>Days</th>
+                <td mat-cell *matCellDef="let r">{{ r.daysRequested }}</td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let r"><app-status-chip [value]="r.status" /></td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="hrColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: hrColumns"></tr>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- ================= EMPLOYEE VIEW ================= -->
+    @if (s.employee; as emp) {
+      <div class="stat-grid">
+        <div class="stat-card tone-blue">
+          <div class="stat-icon"><mat-icon>beach_access</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ emp.annualLeaveBalance }}</div>
+            <div class="stat-label">Annual leave days left</div>
+          </div>
+        </div>
+        <div class="stat-card tone-amber">
+          <div class="stat-icon"><mat-icon>medical_services</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ emp.sickLeaveBalance }}</div>
+            <div class="stat-label">Sick leave days left</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><mat-icon>hourglass_top</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ emp.pendingRequests }}</div>
+            <div class="stat-label">Pending requests</div>
+          </div>
+        </div>
+        <div class="stat-card tone-green">
+          <div class="stat-icon"><mat-icon>verified</mat-icon></div>
+          <div>
+            <div class="stat-value">{{ emp.approvedRequests }}</div>
+            <div class="stat-label">Approved requests</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <section class="card section">
+          <div class="section-header">
+            <h2>My recent requests</h2>
+            <a matButton routerLink="/leave">View all <mat-icon iconPositionEnd>arrow_forward</mat-icon></a>
+          </div>
+          @if (requests().length === 0) {
+            <app-empty-state icon="event_note" title="No leave requests yet" message="Create one from My leave or ask the assistant." />
+          } @else {
+            <div class="table-wrap flat">
+              <table mat-table [dataSource]="requests()">
+                <ng-container matColumnDef="type">
+                  <th mat-header-cell *matHeaderCellDef>Type</th>
+                  <td mat-cell *matCellDef="let r"><app-status-chip [value]="r.leaveType" /></td>
+                </ng-container>
+                <ng-container matColumnDef="dates">
+                  <th mat-header-cell *matHeaderCellDef>Dates</th>
+                  <td mat-cell *matCellDef="let r">{{ r.startDate | date: 'MMM d' }} – {{ r.endDate | date: 'MMM d, y' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="days">
+                  <th mat-header-cell *matHeaderCellDef>Days</th>
+                  <td mat-cell *matCellDef="let r">{{ r.daysRequested }}</td>
+                </ng-container>
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let r"><app-status-chip [value]="r.status" /></td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="myColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: myColumns"></tr>
+              </table>
+            </div>
+          }
+        </section>
+
+        <section class="card section">
+          <div class="section-header">
+            <h2>Unread notifications</h2>
+            <span class="badge">{{ emp.unreadNotifications }}</span>
+          </div>
+          @if (notifications().length === 0) {
+            <app-empty-state icon="notifications_none" title="You're all caught up" message="New updates about your requests will appear here." />
+          } @else {
+            <ul class="notif-list">
+              @for (n of notifications(); track n.id) {
+                <li>
+                  <mat-icon>notifications_active</mat-icon>
+                  <div>
+                    <div class="primary">{{ n.title }}</div>
+                    <div class="muted text-small">{{ n.message }}</div>
+                    <div class="muted text-small">{{ n.createdAt | date: 'MMM d, HH:mm' }}</div>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,185 @@
+<div class="page">
+  <app-page-header title="Leave approvals" subtitle="Review employee leave requests. Every decision is recorded in the audit trail." icon="fact_check">
+    <button matButton="outlined" (click)="load()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </app-page-header>
+
+  <mat-tab-group [selectedIndex]="tabIndex()" (selectedIndexChange)="onTabChange($event)" animationDuration="0ms" class="tabs">
+    @for (t of tabs; track t.label) {
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">{{ t.icon }}</mat-icon>
+          {{ t.label }}
+        </ng-template>
+      </mat-tab>
+    }
+  </mat-tab-group>
+
+  @if (loading()) {
+    <app-loading-overlay message="Loading requests…" />
+  } @else if (error()) {
+    <app-error-state [message]="error()!" (retry)="load()" />
+  } @else if (items().length === 0) {
+    <div class="card">
+      <app-empty-state
+        [icon]="currentStatus === 'Pending' ? 'check_circle' : 'inbox'"
+        [title]="currentStatus === 'Pending' ? 'Nothing to review' : 'No requests here'"
+        [message]="currentStatus === 'Pending' ? 'All leave requests have been reviewed.' : 'No requests match this filter.'"
+      />
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table mat-table [dataSource]="items()" multiTemplateDataRows>
+        <ng-container matColumnDef="expand">
+          <th mat-header-cell *matHeaderCellDef class="expand-col"></th>
+          <td mat-cell *matCellDef="let r" class="expand-col">
+            <button matIconButton (click)="toggle(r); $event.stopPropagation()" [attr.aria-label]="isExpanded(r) ? 'Hide audit trail' : 'Show audit trail'" matTooltip="Audit trail">
+              <mat-icon>{{ isExpanded(r) ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="employee">
+          <th mat-header-cell *matHeaderCellDef>Employee</th>
+          <td mat-cell *matCellDef="let r">
+            <div class="primary">{{ r.employeeName }}</div>
+            <div class="muted text-small mono">{{ r.employeeCode }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let r"><app-status-chip [value]="r.leaveType" /></td>
+        </ng-container>
+
+        <ng-container matColumnDef="dates">
+          <th mat-header-cell *matHeaderCellDef>Dates</th>
+          <td mat-cell *matCellDef="let r">
+            <div>{{ r.startDate | date: 'EEE, MMM d' }}</div>
+            <div class="muted text-small">to {{ r.endDate | date: 'EEE, MMM d, y' }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="days">
+          <th mat-header-cell *matHeaderCellDef>Days</th>
+          <td mat-cell *matCellDef="let r">{{ r.daysRequested }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="reason">
+          <th mat-header-cell *matHeaderCellDef>Reason</th>
+          <td mat-cell *matCellDef="let r" class="reason">
+            @if (r.reason) {
+              <span [matTooltip]="r.reason">{{ r.reason }}</span>
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let r">
+            <app-status-chip [value]="r.status" />
+            @if (r.reviewedBy) {
+              <div class="muted text-small">by {{ r.reviewedBy }}</div>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="submitted">
+          <th mat-header-cell *matHeaderCellDef>Submitted</th>
+          <td mat-cell *matCellDef="let r">{{ r.createdAt | date: 'MMM d, HH:mm' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let r" class="actions-cell">
+            @if (r.status === 'Pending') {
+              @if (busyId() === r.id) {
+                <mat-progress-spinner mode="indeterminate" diameter="20" class="row-spinner" />
+              } @else {
+                <button matButton="tonal" class="approve" (click)="review(r, 'approve', $event)">
+                  <mat-icon>check</mat-icon>
+                  Approve
+                </button>
+                <button matButton class="reject" (click)="review(r, 'reject', $event)">
+                  <mat-icon>close</mat-icon>
+                  Reject
+                </button>
+              }
+            }
+          </td>
+        </ng-container>
+
+        <!-- Expandable audit trail row -->
+        <ng-container matColumnDef="expandedDetail">
+          <td mat-cell *matCellDef="let r" [attr.colspan]="columns.length" class="detail-cell">
+            <div class="detail" [class.open]="isExpanded(r)">
+              @if (isExpanded(r)) {
+                <div class="detail-inner">
+                  <div class="detail-title">
+                    <mat-icon>history</mat-icon>
+                    Audit trail
+                  </div>
+                  @if (audit(r.id); as a) {
+                    @if (a.loading) {
+                      <div class="muted text-small inline-loading"><mat-progress-spinner mode="indeterminate" diameter="16" /> Loading audit trail…</div>
+                    } @else if (a.error) {
+                      <div class="muted text-small">{{ a.error }} <button matButton (click)="loadAudit(r.id)">Retry</button></div>
+                    } @else if (a.items.length === 0) {
+                      <div class="muted text-small">No audit entries recorded.</div>
+                    } @else {
+                      <ol class="timeline">
+                        @for (e of a.items; track e.id) {
+                          <li>
+                            <mat-icon class="tl-icon">{{ auditIcon(e) }}</mat-icon>
+                            <div class="tl-body">
+                              <div class="tl-head">
+                                <strong>{{ e.action }}</strong>
+                                @if (e.oldStatus || e.newStatus) {
+                                  <span class="tl-status">
+                                    @if (e.oldStatus) { <app-status-chip [value]="e.oldStatus" /> <mat-icon inline>arrow_forward</mat-icon> }
+                                    @if (e.newStatus) { <app-status-chip [value]="e.newStatus" /> }
+                                  </span>
+                                }
+                              </div>
+                              <div class="muted text-small">{{ e.performedBy }} · {{ e.timestamp | date: 'MMM d, y HH:mm:ss' }}</div>
+                              @if (e.details) {
+                                <div class="text-small tl-details">{{ e.details }}</div>
+                              }
+                            </div>
+                          </li>
+                        }
+                      </ol>
+                    }
+                  }
+                  @if (r.reviewerComment) {
+                    <div class="reviewer-comment">
+                      <mat-icon inline>chat</mat-icon>
+                      Reviewer comment: “{{ r.reviewerComment }}”
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns" class="data-row" [class.expanded]="isExpanded(row)" (click)="toggle(row)"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="detail-row"></tr>
+      </table>
+
+      <mat-paginator
+        [length]="total()"
+        [pageIndex]="page() - 1"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="onPage($event)"
+        showFirstLastButtons
+      />
+    </div>
+  }
+</div>

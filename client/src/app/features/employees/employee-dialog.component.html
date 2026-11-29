@@ -1,0 +1,164 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit employee' : 'Add employee' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    <div class="dialog-form">
+      <div class="form-row">
+        <mat-form-field>
+          <mat-label>Full name</mat-label>
+          <input matInput formControlName="fullName" />
+          @if (form.controls.fullName.hasError('required')) {
+            <mat-error>Full name is required</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" />
+          @if (form.controls.email.hasError('required')) {
+            <mat-error>Email is required</mat-error>
+          } @else if (form.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field>
+          <mat-label>Department</mat-label>
+          <input matInput formControlName="department" [matAutocomplete]="deptAuto" />
+          <mat-autocomplete #deptAuto="matAutocomplete">
+            @for (d of filteredDepartments(); track d) {
+              <mat-option [value]="d">{{ d }}</mat-option>
+            }
+          </mat-autocomplete>
+          @if (form.controls.department.hasError('required')) {
+            <mat-error>Department is required</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Job title</mat-label>
+          <input matInput formControlName="jobTitle" />
+          @if (form.controls.jobTitle.hasError('required')) {
+            <mat-error>Job title is required</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field>
+          <mat-label>Joining date</mat-label>
+          <input matInput [matDatepicker]="joinPicker" formControlName="joiningDate" />
+          <mat-datepicker-toggle matSuffix [for]="joinPicker" />
+          <mat-datepicker #joinPicker />
+          @if (form.controls.joiningDate.hasError('required')) {
+            <mat-error>Joining date is required</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Employment status</mat-label>
+          <mat-select formControlName="employmentStatus">
+            @for (s of statuses; track s) {
+              <mat-option [value]="s">{{ s === 'OnLeave' ? 'On leave' : s }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field>
+          <mat-label>Annual leave balance (days)</mat-label>
+          <input matInput type="number" min="0" formControlName="annualLeaveBalance" />
+          @if (form.controls.annualLeaveBalance.invalid) {
+            <mat-error>Enter a value between 0 and 365</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Sick leave balance (days)</mat-label>
+          <input matInput type="number" min="0" formControlName="sickLeaveBalance" />
+          @if (form.controls.sickLeaveBalance.invalid) {
+            <mat-error>Enter a value between 0 and 365</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field>
+          <mat-label>Salary band (1–5, confidential)</mat-label>
+          <mat-select formControlName="salaryBand">
+            <mat-option [value]="null">Not set</mat-option>
+            <mat-option [value]="1">Band 1 · Junior</mat-option>
+            <mat-option [value]="2">Band 2 · Mid</mat-option>
+            <mat-option [value]="3">Band 3 · Senior</mat-option>
+            <mat-option [value]="4">Band 4 · Lead</mat-option>
+            <mat-option [value]="5">Band 5 · Director</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Monthly salary (NWD, confidential)</mat-label>
+          <input matInput type="number" min="0" formControlName="monthlySalary" />
+          @if (form.controls.monthlySalary.invalid) {
+            <mat-error>Enter a positive amount</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      @if (!isEdit) {
+        <mat-checkbox formControlName="createUserAccount">Create a user account so this employee can sign in</mat-checkbox>
+      } @else if (data.employee?.hasUserAccount) {
+        <p class="muted text-small account-note">
+          <mat-icon inline>verified_user</mat-icon>
+          This employee has a user account. You can change their role below.
+        </p>
+      } @else {
+        <p class="muted text-small account-note">
+          <mat-icon inline>info</mat-icon>
+          This employee has no user account.
+        </p>
+      }
+
+      @if (showRole) {
+        <div class="form-row">
+          @if (!isEdit) {
+            <mat-form-field>
+              <mat-label>Initial password</mat-label>
+              <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" autocomplete="new-password" />
+              <button matIconButton matSuffix type="button" (click)="hidePassword.set(!hidePassword())" aria-label="Toggle password visibility">
+                <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+              @if (form.controls.password.hasError('required')) {
+                <mat-error>Password is required</mat-error>
+              } @else if (form.controls.password.hasError('minlength')) {
+                <mat-error>At least 8 characters</mat-error>
+              }
+            </mat-form-field>
+          }
+          <mat-form-field>
+            <mat-label>Role</mat-label>
+            <mat-select formControlName="role">
+              @for (r of roles; track r) {
+                <mat-option [value]="r">{{ r === 'HrManager' ? 'HR Manager' : r }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      }
+
+      @if (error()) {
+        <div class="inline-error">
+          <mat-icon>error</mat-icon>
+          <span>{{ error() }}</span>
+        </div>
+      }
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close [disabled]="saving()">Cancel</button>
+    <button matButton="filled" type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <mat-progress-spinner mode="indeterminate" diameter="18" />
+      }
+      {{ isEdit ? 'Save changes' : 'Add employee' }}
+    </button>
+  </mat-dialog-actions>
+</form>

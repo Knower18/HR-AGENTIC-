@@ -1,0 +1,146 @@
+<div class="page">
+  <app-page-header
+    title="Documents"
+    [subtitle]="isHr() ? 'Policies and handbooks indexed for the assistant. Access is filtered by role and confidentiality.' : 'Policies and handbooks you are allowed to read.'"
+    icon="description"
+  >
+    @if (hasInFlight()) {
+      <span class="muted text-small polling">
+        <mat-icon inline>sync</mat-icon>
+        Indexing in progress — refreshing every 3 s
+      </span>
+    }
+    <button matButton="outlined" (click)="load()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+    @if (isHr()) {
+      <button matButton="filled" (click)="openUpload()">
+        <mat-icon>upload_file</mat-icon>
+        Upload document
+      </button>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loading-overlay message="Loading documents…" />
+  } @else if (error()) {
+    <app-error-state [message]="error()!" (retry)="load()" />
+  } @else if (items().length === 0) {
+    <div class="card">
+      <app-empty-state
+        icon="folder_open"
+        title="No documents yet"
+        [message]="isHr() ? 'Upload a policy (PDF, DOCX or TXT) to make it searchable by the assistant.' : 'HR has not shared any documents with your role yet.'"
+      >
+        @if (isHr()) {
+          <button matButton="filled" (click)="openUpload()">Upload document</button>
+        }
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="summary muted text-small">
+      {{ items().length }} document{{ items().length === 1 ? '' : 's' }} · {{ readyCount() }} ready for search
+    </div>
+
+    <div class="table-wrap">
+      <table mat-table [dataSource]="items()">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Document</th>
+          <td mat-cell *matCellDef="let d">
+            <div class="doc-name">
+              <mat-icon class="file-icon">{{ fileIcon(d) }}</mat-icon>
+              <div>
+                <div class="primary">{{ d.name }}</div>
+                <div class="muted text-small">{{ d.fileName }} · {{ d.sizeBytes / 1024 | number: '1.0-0' }} KB</div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="category">
+          <th mat-header-cell *matHeaderCellDef>Category</th>
+          <td mat-cell *matCellDef="let d">{{ categoryLabel(d.category) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="confidentiality">
+          <th mat-header-cell *matHeaderCellDef>Confidentiality</th>
+          <td mat-cell *matCellDef="let d"><app-status-chip [value]="d.confidentialityLevel" /></td>
+        </ng-container>
+
+        <ng-container matColumnDef="roles">
+          <th mat-header-cell *matHeaderCellDef>Allowed roles</th>
+          <td mat-cell *matCellDef="let d">
+            <div class="roles">
+              @for (r of d.allowedRoles; track r) {
+                <app-status-chip [value]="r" />
+              } @empty {
+                <span class="muted text-small">—</span>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let d">
+            <span [matTooltip]="statusHint(d) ?? ''" matTooltipPosition="above">
+              <app-status-chip [value]="d.status" [spinner]="d.status === 'Pending' || d.status === 'Processing'" />
+            </span>
+            @if (d.status === 'Failed' && d.errorMessage) {
+              <div class="error-text text-small" [matTooltip]="d.errorMessage">{{ d.errorMessage }}</div>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="uploadDate">
+          <th mat-header-cell *matHeaderCellDef>Uploaded</th>
+          <td mat-cell *matCellDef="let d">
+            <div>{{ d.uploadDate | date: 'MMM d, y' }}</div>
+            <div class="muted text-small">by {{ d.uploadedBy }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="chunks">
+          <th mat-header-cell *matHeaderCellDef>Chunks</th>
+          <td mat-cell *matCellDef="let d">
+            @if (d.status === 'Ready') {
+              {{ d.chunkCount }}
+              @if (d.pageCount) {
+                <span class="muted text-small">/ {{ d.pageCount }} p.</span>
+              }
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let d" class="actions-cell">
+            <button matIconButton matTooltip="Download" (click)="download(d)" [disabled]="isBusy(d.id)" aria-label="Download">
+              <mat-icon>download</mat-icon>
+            </button>
+            @if (isHr()) {
+              <button
+                matIconButton
+                matTooltip="Re-index"
+                (click)="reindex(d)"
+                [disabled]="isBusy(d.id) || d.status === 'Pending' || d.status === 'Processing'"
+                aria-label="Re-index"
+              >
+                <mat-icon>autorenew</mat-icon>
+              </button>
+              <button matIconButton matTooltip="Delete" (click)="confirmDelete(d)" [disabled]="isBusy(d.id)" aria-label="Delete">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+      </table>
+    </div>
+  }
+</div>

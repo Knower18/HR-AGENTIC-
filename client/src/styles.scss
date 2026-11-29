@@ -1,0 +1,216 @@
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: #f5f7fa;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ---------- Layout helpers ---------- */
+.page {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--mat-sys-surface-container-lowest, #fff);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.text-small {
+  font: var(--mat-sys-body-small);
+}
+
+.mono {
+  font-family: 'Roboto Mono', Consolas, monospace;
+}
+
+/* ---------- Tables ---------- */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--mat-sys-surface-container-lowest, #fff);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+
+table.mat-mdc-table {
+  width: 100%;
+  background: transparent;
+}
+
+.mat-mdc-header-cell {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
+}
+
+.mat-mdc-cell {
+  vertical-align: middle;
+}
+
+.actions-cell {
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* ---------- Stat cards ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-lowest, #fff);
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+
+    mat-icon {
+      font-size: 26px;
+      width: 26px;
+      height: 26px;
+    }
+  }
+
+  .stat-value {
+    font: var(--mat-sys-headline-medium);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .stat-label {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-small);
+  }
+
+  &.tone-green .stat-icon {
+    background: #e3f5e8;
+    color: #1b7f3b;
+  }
+  &.tone-amber .stat-icon {
+    background: #fff2d6;
+    color: #a86400;
+  }
+  &.tone-red .stat-icon {
+    background: #fde4e4;
+    color: #b3261e;
+  }
+  &.tone-blue .stat-icon {
+    background: #e0ecff;
+    color: #1f5fbf;
+  }
+}
+
+/* ---------- Dialogs & forms ---------- */
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: min(520px, 90vw);
+  padding-top: 8px;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+
+  > * {
+    flex: 1;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.inline-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fde4e4;
+  color: #8c1d18;
+  font: var(--mat-sys-body-medium);
+  margin: 4px 0 8px;
+
+  mat-icon {
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- Snackbars ---------- */
+.snack-error {
+  --mdc-snackbar-container-color: #8c1d18;
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #ffd8d4;
+}
+
+.snack-success {
+  --mdc-snackbar-container-color: #1b5e20;
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #c8f0cf;
+}
+
+/* ---------- Misc ---------- */
+a {
+  color: var(--mat-sys-primary);
+}
+
+.mat-mdc-form-field {
+  --mat-form-field-container-vertical-padding: 12px;
+}

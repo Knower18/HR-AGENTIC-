@@ -1,0 +1,294 @@
+<div class="assistant" [class.sidebar-closed]="!sidebarOpen()">
+  <!-- ================= Conversation list ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <button matButton="filled" class="new-chat" (click)="newConversation()">
+        <mat-icon>add</mat-icon>
+        New chat
+      </button>
+    </div>
+
+    <div class="sidebar-list">
+      @if (conversationsLoading()) {
+        <div class="sidebar-state muted"><mat-progress-spinner mode="indeterminate" diameter="20" /> Loading…</div>
+      } @else if (conversationsError()) {
+        <div class="sidebar-state">
+          <span class="muted text-small">{{ conversationsError() }}</span>
+          <button matButton (click)="loadConversations()">Retry</button>
+        </div>
+      } @else if (conversations().length === 0) {
+        <div class="sidebar-state muted text-small">No conversations yet. Your chats will appear here.</div>
+      } @else {
+        @for (c of conversations(); track c.id) {
+          <button
+            type="button"
+            class="conv"
+            [class.active]="c.id === activeConversationId()"
+            (click)="openConversation(c)"
+            [matTooltip]="c.title"
+            [matTooltipShowDelay]="600"
+          >
+            <mat-icon>chat_bubble_outline</mat-icon>
+            <span class="conv-text">
+              <span class="conv-title">{{ c.title || 'Untitled conversation' }}</span>
+              <span class="conv-date">{{ c.updatedAt | date: 'MMM d, HH:mm' }}</span>
+            </span>
+          </button>
+        }
+      }
+    </div>
+  </aside>
+
+  <!-- ================= Thread ================= -->
+  <section class="chat">
+    <header class="chat-header">
+      <button matIconButton (click)="sidebarOpen.set(!sidebarOpen())" matTooltip="Toggle conversations" aria-label="Toggle conversations">
+        <mat-icon>{{ sidebarOpen() ? 'left_panel_close' : 'left_panel_open' }}</mat-icon>
+      </button>
+      <div class="chat-title">
+        <mat-icon class="bot">smart_toy</mat-icon>
+        <div>
+          <div class="primary">HR Assistant</div>
+          <div class="muted text-small">
+            @if (mode() === 'chat') {
+              Agent mode · can look up your balance and draft leave requests (you always confirm first)
+            } @else {
+              Ask mode · answers from HR documents only, with citations
+            }
+          </div>
+        </div>
+      </div>
+      <span class="spacer"></span>
+      <mat-button-toggle-group
+        [value]="mode()"
+        (change)="mode.set($event.value)"
+        hideSingleSelectionIndicator
+        aria-label="Assistant mode"
+      >
+        <mat-button-toggle value="chat" matTooltip="Agent with tools and confirmations"><mat-icon>forum</mat-icon> Chat</mat-button-toggle>
+        <mat-button-toggle value="ask" matTooltip="Document Q&A only (no tools)"><mat-icon>menu_book</mat-icon> Ask</mat-button-toggle>
+      </mat-button-toggle-group>
+    </header>
+
+    <div class="thread" #thread>
+      @if (threadLoading()) {
+        <div class="thread-state"><mat-progress-spinner mode="indeterminate" diameter="32" /><span class="muted">Loading conversation…</span></div>
+      } @else if (isEmpty()) {
+        <div class="welcome">
+          <div class="welcome-icon"><mat-icon>smart_toy</mat-icon></div>
+          <h2>Hi {{ user()?.fullName }}, how can I help?</h2>
+          <p class="muted">
+            I answer from your company's HR documents and cite my sources. I can also check your leave balance and
+            prepare a leave request for you to confirm.
+          </p>
+          <div class="examples">
+            @for (ex of examples(); track ex) {
+              <button type="button" class="example" (click)="useExample(ex)">
+                <mat-icon>auto_awesome</mat-icon>
+                {{ ex }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @for (m of messages(); track m.id) {
+        @if (m.role === 'system') {
+          <div class="system-note">
+            <mat-icon inline>info</mat-icon>
+            {{ m.content }}
+          </div>
+        } @else {
+          <div class="row" [class.user]="m.role === 'user'" [class.bot]="m.role === 'assistant'">
+            @if (m.role === 'assistant') {
+              <div class="avatar bot"><mat-icon>smart_toy</mat-icon></div>
+            }
+            <div class="bubble-col">
+              <!-- Security flags -->
+              @if (m.securityFlags.length > 0) {
+                <div class="banner security">
+                  <mat-icon>gpp_maybe</mat-icon>
+                  <div>
+                    <strong>Security notice</strong>
+                    <ul>
+                      @for (f of m.securityFlags; track $index) {
+                        <li><strong>{{ securityLabel(f) }}</strong>@if (f.detail) { — {{ f.detail }}}</li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+              }
+
+              <div
+                class="bubble"
+                [class.error]="m.isError"
+                [class.insufficient]="m.insufficientInformation"
+              >
+                @if (m.isError) {
+                  <mat-icon class="bubble-icon">cloud_off</mat-icon>
+                }
+                @if (m.insufficientInformation) {
+                  <div class="insufficient-tag">
+                    <mat-icon inline>help_outline</mat-icon>
+                    Insufficient information in the HR documents
+                  </div>
+                }
+                <div class="content" [innerHTML]="m.content | simpleMarkdown"></div>
+              </div>
+
+              <!-- Conflict notice -->
+              @if (m.conflictDetected) {
+                <div class="banner conflict">
+                  <mat-icon>difference</mat-icon>
+                  <div>
+                    <strong>Conflicting sources</strong>
+                    <span>{{ m.conflictExplanation || 'The documents disagree on this topic. Please confirm with HR.' }}</span>
+                  </div>
+                </div>
+              }
+
+              <!-- Citations -->
+              @if (m.citations.length > 0) {
+                <div class="citations">
+                  <span class="muted text-small">Sources</span>
+                  <mat-chip-set>
+                    @for (c of m.citations; track $index) {
+                      <mat-chip
+                        [matTooltip]="c.snippet"
+                        matTooltipClass="snippet-tooltip"
+                        matTooltipPosition="above"
+                      >
+                        <mat-icon matChipAvatar>description</mat-icon>
+                        {{ citationLabel(c) }}
+                      </mat-chip>
+                    }
+                  </mat-chip-set>
+                </div>
+              }
+
+              <!-- Pending action card -->
+              @if (m.pendingAction; as action) {
+                <div class="action-card" [class.done]="action.status !== 'Pending'">
+                  <div class="action-head">
+                    <mat-icon>{{ action.status === 'Confirmed' ? 'task_alt' : action.status === 'Pending' ? 'pending_actions' : 'block' }}</mat-icon>
+                    <div>
+                      <strong>
+                        @switch (action.status) {
+                          @case ('Pending') { Confirm this action? }
+                          @case ('Confirmed') { Action confirmed }
+                          @case ('Cancelled') { Action cancelled }
+                          @case ('Expired') { Action expired }
+                        }
+                      </strong>
+                      <div class="muted text-small">{{ action.actionType === 'CreateLeaveRequest' ? 'Create leave request' : action.actionType }}</div>
+                    </div>
+                  </div>
+                  <p class="summary">{{ action.summary }}</p>
+                  @if (payloadEntries(action.payload).length > 0) {
+                    <dl class="payload">
+                      @for (e of payloadEntries(action.payload); track e.key) {
+                        <dt>{{ e.key }}</dt>
+                        <dd>{{ e.value }}</dd>
+                      }
+                    </dl>
+                  }
+                  @if (action.status === 'Pending') {
+                    @if (isExpired(action)) {
+                      <div class="muted text-small">This action has expired. Ask me again to create a new one.</div>
+                    } @else {
+                      <div class="action-buttons">
+                        <button matButton="filled" (click)="confirmAction(m)" [disabled]="m.actionBusy">
+                          @if (m.actionBusy) {
+                            <mat-progress-spinner mode="indeterminate" diameter="16" />
+                          } @else {
+                            <mat-icon>check</mat-icon>
+                          }
+                          Confirm
+                        </button>
+                        <button matButton="outlined" (click)="cancelAction(m)" [disabled]="m.actionBusy">
+                          <mat-icon>close</mat-icon>
+                          Cancel
+                        </button>
+                        <span class="muted text-small expires">Expires {{ action.expiresAt | date: 'HH:mm' }}</span>
+                      </div>
+                    }
+                  }
+                </div>
+              }
+
+              <!-- Tool trace -->
+              @if (m.toolCalls.length > 0) {
+                <mat-expansion-panel class="trace">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <mat-icon>build</mat-icon>
+                      How I answered
+                    </mat-panel-title>
+                    <mat-panel-description>{{ m.toolCalls.length }} tool call{{ m.toolCalls.length === 1 ? '' : 's' }}</mat-panel-description>
+                  </mat-expansion-panel-header>
+                  <ol class="tool-list">
+                    @for (t of m.toolCalls; track $index) {
+                      <li>
+                        <div class="tool-name">
+                          <mat-icon [class.ok]="t.succeeded" [class.fail]="!t.succeeded">{{ t.succeeded ? 'check_circle' : 'error' }}</mat-icon>
+                          <code>{{ t.name }}</code>
+                        </div>
+                        <div class="tool-detail">
+                          <span class="muted text-small">Arguments</span>
+                          <pre>{{ t.arguments }}</pre>
+                          <span class="muted text-small">Result</span>
+                          <pre>{{ t.result }}</pre>
+                        </div>
+                      </li>
+                    }
+                  </ol>
+                </mat-expansion-panel>
+              }
+
+              <div class="time muted text-small">{{ m.createdAt | date: 'HH:mm' }}</div>
+            </div>
+          </div>
+        }
+      }
+
+      @if (sending()) {
+        <div class="row assistant">
+          <div class="avatar bot"><mat-icon>smart_toy</mat-icon></div>
+          <div class="bubble typing" aria-label="Assistant is typing">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ================= Composer ================= -->
+    <footer class="composer">
+      @if (!isEmpty() && messages().length > 0 && !sending()) {
+        <div class="example-strip">
+          @for (ex of examples().slice(0, 3); track ex) {
+            <button type="button" class="example small" (click)="useExample(ex)" [disabled]="!canSend()">{{ ex }}</button>
+          }
+        </div>
+      }
+      <div class="composer-row">
+        <mat-form-field class="composer-field" subscriptSizing="dynamic">
+          <textarea
+            matInput
+            [formControl]="input"
+            (keydown)="onKeydown($event)"
+            [placeholder]="mode() === 'chat' ? 'Message the assistant… (Enter to send, Shift+Enter for a new line)' : 'Ask a question about HR policies…'"
+            cdkTextareaAutosize
+            cdkAutosizeMinRows="1"
+            cdkAutosizeMaxRows="6"
+          ></textarea>
+        </mat-form-field>
+        <button matFab class="send" (click)="send()" [disabled]="!canSend() || !input.value.trim()" aria-label="Send">
+          <mat-icon>send</mat-icon>
+        </button>
+      </div>
+      <div class="muted text-small composer-hint">
+        The assistant only uses documents your role may access and never submits a leave request without your confirmation.
+      </div>
+    </footer>
+  </section>
+</div>
